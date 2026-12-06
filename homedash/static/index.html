@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Home AI Dashboard</title>
+<style>
+  body { margin: 0; font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; }
+  header { padding: 1.2rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; padding: 0 2rem 2rem; }
+  .card { background: #1e293b; border-radius: 16px; padding: 1.2rem; }
+  .big { font-size: 2.6rem; font-weight: 700; } .muted { color: #94a3b8; }
+  .cheap { color: #4ade80; } .normal { color: #facc15; } .expensive { color: #f87171; }
+  .alert { background: #7f1d1d; border-radius: 8px; padding: .4rem .7rem; margin: .3rem 0; }
+  button { background: #6366f1; color: #fff; border: 0; border-radius: 999px; padding: .6rem 1.2rem; cursor: pointer; }
+  li { margin: .3rem 0; }
+</style></head>
+<body>
+<header><h1>🏠 Home AI Dashboard</h1><span id="time" class="muted"></span></header>
+<div class="grid">
+  <div class="card"><div class="muted">Weather</div><div class="big" id="temp">–</div><div id="weather"></div></div>
+  <div class="card"><div class="muted">Electricity now</div><div class="big" id="price">–</div><div id="pricemeta"></div></div>
+  <div class="card"><div class="muted">Sensors</div><ul id="sensors"></ul></div>
+  <div class="card"><div class="muted">Alerts</div><div id="alerts">None 🎉</div></div>
+  <div class="card" style="grid-column: 1 / -1"><div class="muted">Grok briefing</div>
+    <p id="brief">Press the button for a short AI summary of your home.</p><button id="btn">Generate briefing</button></div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+async function load() {
+  const s = await (await fetch("/api/snapshot")).json();
+  $("time").textContent = new Date(s.time).toLocaleString();
+  if (s.weather) { $("temp").textContent = `${s.weather.temp_f} °F`;
+    $("weather").textContent = `${s.weather.place} · ${s.weather.condition} · wind ${s.weather.wind_mph} mph · ${s.weather.low_f}…${s.weather.high_f} °F (12 h)`; }
+  if (s.price) { $("price").textContent = `${(s.price.now_usd * 100).toFixed(1)}¢`; $("price").className = `big ${s.price.level}`;
+    $("pricemeta").textContent = `per kWh · ${s.price.source} · ${s.price.level}`; }
+  $("sensors").innerHTML = s.sensors.map((x) => `<li>${x.name}: <b>${x.value}${x.unit ?? ""}</b></li>`).join("") || "<li class=muted>No sensors.json</li>";
+  $("alerts").innerHTML = s.alerts.map((a) => `<div class="alert">${a}</div>`).join("") || "None 🎉";
+}
+$("btn").onclick = async () => { $("brief").textContent = "Thinking…"; $("brief").textContent = (await (await fetch("/api/briefing")).json()).text; };
+load(); setInterval(load, 60_000);
+</script>
+</body></html>

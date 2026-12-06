@@ -1,0 +1,11 @@
+[project]
+name = "home-ai-dashboard"
+version = "0.1.0"
+description = "Self-hosted home dashboard: NWS weather, TOU or real-time electricity price, sensors, alerts, Grok briefing"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "Lowe Malone"}]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

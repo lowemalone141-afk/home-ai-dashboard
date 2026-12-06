@@ -1,0 +1,7 @@
+[
+  {"name": "Living room", "type": "temperature", "value": 71.2, "unit": " °F"},
+  {"name": "Bedroom", "type": "temperature", "value": 68.5, "unit": " °F"},
+  {"name": "Bathroom", "type": "humidity", "value": 58, "unit": " %"},
+  {"name": "Garage door", "type": "door", "value": "closed"},
+  {"name": "Backyard sensor", "type": "battery", "value": 54, "unit": " %"}
+]
